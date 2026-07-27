@@ -1,20 +1,25 @@
 BITS 16
-ORG 0x7C00
+ORG 0x7C00 ; the starting point of bootloader code is 7C00h so main starts from 7C00
 ; there is no DOS so handle I/O using BIOS interrupts
 
 
 
 main:
-    MOV CL, len
-    MOV CH, 0
+    MOV [boot_drive], DL ; drive number of boot device is saved into DL when loaded
+    CLI
+    MOV AX, 0
+    MOV DS, AX
+    MOV ES, AX ; 8086/x86 architecture, segment registers cannot be loaded with an immediate value
+    MOV SS, AX 
+    MOV SP, 7C00H
+    STI
+
+    MOV CX, len
     MOV SI, msg  ; in nasm [] for value just variable name for address
 
 
- label:   MOV AL, [SI]
-    MOV AH, 0EH
-    INT 10H
-    INC SI
-    LOOP label
+    CALL print_msg
+    CALL load_kernel
 
     HLT
 
@@ -22,8 +27,41 @@ hlt:
     JMP hlt 
 
 
+print_msg:  
+
+label:   
+    MOV AL, [SI]
+    MOV AH, 0EH
+    INT 10H
+    INC SI
+    LOOP label
+    RET
+
+load_kernel: 
+
+    XOR AX, AX
+    MOV ES, AX
+    MOV AH, 02H
+    MOV AL, 1
+    MOV CH, 0
+    MOV CL, 2
+    MOV DH, 0
+    MOV DL, [boot_drive] ;DL = drive number (0=A:, 1=2nd floppy, 80h=drive 0, 81h=drive 1)
+	                        ;ES:BX = pointer to buffer
+    MOV BX, 8000H
+    INT 13H
+    JC disk_error          ; Carry Flag = error
+
+    RET
+disk_error:
+    JMP $
+
+
+
+
 msg DB 'Hello from boot'
 len equ $ - msg
+boot_drive DB 0
 
 TIMES 510-($-$$) DB 0
 DW 0AA55H
