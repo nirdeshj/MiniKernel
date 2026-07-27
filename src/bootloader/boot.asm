@@ -21,7 +21,7 @@ main:
     CALL print_msg
     CALL load_kernel
 
-    HLT
+    JMP 0000:8000H
 
 hlt: 
     JMP hlt 
