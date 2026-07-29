@@ -10,26 +10,25 @@ main:
     MOV AX, 0
     MOV DS, AX
     MOV ES, AX ; 8086/x86 architecture, segment registers cannot be loaded with an immediate value
-    MOV SS, AX 
+    MOV SS, AX
     MOV SP, 7C00H
     STI
 
     MOV CX, len
     MOV SI, msg  ; in nasm [] for value just variable name for address
 
-
     CALL print_msg
     CALL load_kernel
 
     JMP 0000:8000H
 
-hlt: 
-    JMP hlt 
+hlt:
+    JMP hlt
 
 
-print_msg:  
+print_msg:
 
-label:   
+label:
     MOV AL, [SI]
     MOV AH, 0EH
     INT 10H
@@ -37,12 +36,12 @@ label:
     LOOP label
     RET
 
-load_kernel: 
+load_kernel:
 
     XOR AX, AX
     MOV ES, AX
     MOV AH, 02H
-    MOV AL, 1
+    MOV AL, 2
     MOV CH, 0
     MOV CL, 2
     MOV DH, 0
@@ -59,7 +58,7 @@ disk_error:
 
 
 
-msg DB 'Hello from boot'
+msg DB 'Hello from boot!', 0DH, 0AH, 0
 len equ $ - msg
 boot_drive DB 0
 
